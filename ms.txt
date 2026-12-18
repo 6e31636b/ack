@@ -1,0 +1,26 @@
+Hello,
+
+Thank you for the update. However, the explanation describes the legacy Log Analytics table plan / archive behavior. Our workspace is on the integrated Microsoft Sentinel data lake (we were onboarded automatically after 23 September 2026). For this model, Microsoft states that customers can "query data in the data lake directly by using Advanced Hunting", without first restoring it to the Analytics tier, and that retention for existing customers moves from archive-based retention to data lake retention:
+https://learn.microsoft.com/en-us/azure/sentinel/whats-new
+
+Direct querying in Advanced Hunting is the reason we adopted the data lake, and it does not work in two scenarios:
+
+1. Data ingested while a table was lake-only
+PaloAltoTraffic_CL was lake-only from 15 October to 5 November 2026. Lake-only data is meant to be queryable in Advanced Hunting, yet after we switched the table to the Analytics tier on 5 November, that period can no longer be queried there, even though the data is still stored in the lake. Changing a table's tier should not cut off access to data the lake already holds.
+
+2. Data past the Analytics retention period
+For any Analytics table with longer total retention (for example 90 days Analytics / 2 years total), Advanced Hunting only returns the Analytics window. Microsoft lists this as a known issue on the Advanced Hunting page, which says interactive queries "can access only data within the Analytics retention period":
+https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-microsoft-defender
+
+Search jobs are not an acceptable workaround. They are the archive-era workflow: asynchronous, one table per job, results copied into a new billed table, and charged for every GB scanned. They do not provide the interactive hunting that the data lake is meant to deliver.
+
+Please:
+- Confirm that both scenarios are tracked as product issues (with a bug or work item ID), not as "by design".
+- Provide an ETA for the fix.
+- Provide a supported way to query this data interactively until then, at no extra cost. Tenants that onboarded to the data lake before 23 September 2026 still have Data lake exploration (KQL queries); please confirm whether this can be enabled for our tenant.
+- Confirm that the data in both scenarios is retained in the lake for the configured total retention.
+- If search jobs remain the only interim option, confirm that Microsoft will credit the resulting charges.
+- Escalate to the Product Group as needed and keep this case open until we have an ETA.
+
+Best regards,
+[Name]
